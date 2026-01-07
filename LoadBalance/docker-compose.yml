@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # --- Server 1 ---
+  app1:
+    build: .                 # Build từ Dockerfile ở thư mục hiện tại
+    environment:
+      - SERVER_ID=SERVER_1_DO (Alpha) # Đặt tên để nhận diện
+    networks:
+      - demo-net
+
+  # --- Server 2 ---
+  app2:
+    build: .
+    environment:
+      - SERVER_ID=SERVER_2_VANG (Beta)
+    networks:
+      - demo-net
+
+  # --- Server 3 ---
+  app3:
+    build: .
+    environment:
+      - SERVER_ID=SERVER_3_XANH (Gamma)
+    networks:
+      - demo-net
+
+  # --- Load Balancer (Nginx) ---
+  nginx-lb:
+    image: nginx:latest
+    ports:
+      - "8080:80"            # Map port 8080 máy thật -> port 80 container Nginx
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro # Mount file config vào container
+    depends_on:              # Đợi 3 app kia chạy xong mới chạy Nginx
+      - app1
+      - app2
+      - app3
+    networks:
+      - demo-net
+
+# Tạo mạng ảo để các container nhìn thấy nhau
+networks:
+  demo-net:

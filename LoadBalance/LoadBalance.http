@@ -1,0 +1,6 @@
+@LoadBalance_HostAddress = http://localhost:5063
+
+GET {{LoadBalance_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
